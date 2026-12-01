@@ -1647,6 +1647,43 @@
     </div>
   </div>
 
+<!-- Модальное окно ЭКСПОРТА JSON -->
+  <div class="modal-backdrop" id="export-modal">
+    <div class="modal-card neu-raised" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title">ЭКСПОРТ КОНФИГУРАЦИИ</h2>
+        <button class="neu-btn close-square-btn" id="close-export" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-footer-btns" style="margin-top:0;">
+          <button type="button" class="btn-ok-green" id="btn-export-save">💾 Сохранить файл</button>
+          <button type="button" class="neu-btn btn-secondary" id="btn-export-share">📤 Поделиться / В файлы</button>
+        </div>
+
+        <div class="modal-footer-btns" style="margin-top:0;">
+          <a
+            id="export-data-link"
+            class="neu-btn btn-secondary"
+            href="#"
+            download="menu-backup.json"
+            target="_blank"
+            rel="noopener"
+            style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center;"
+            title="Нажмите для скачивания или зажмите, чтобы открыть во внешнем браузере / загрузчике"
+          >📥 Data-ссылка</a>
+          <button type="button" class="neu-btn btn-secondary" id="btn-export-copy">📋 Копировать JSON</button>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="export-json-text">JSON ТЕКСТ (УЖЕ СКОПИРОВАН В БУФЕР)</label>
+          <textarea id="export-json-text" class="neu-inset code-textarea" style="min-height:130px;" readonly></textarea>
+        </div>
+
+        <button type="button" class="neu-btn btn-secondary" id="btn-close-export">ЗАКРЫТЬ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно УСТАНОВКА ПАРОЛЯ -->
   <div class="modal-backdrop" id="password-modal">
     <div class="password-card neu-raised" role="dialog" aria-modal="true">
@@ -3482,22 +3519,115 @@ ${code}
         });
 
         /* Экспорт / Импорт / Сброс */
-        $('btn-export').addEventListener('click', () => {
-          flushActiveBlock();
-          const json = JSON.stringify(state, null, 2);
-          const blob = new Blob([json], { type: 'application/json' });
+        let lastExportJson = '';
+        let lastExportFilename = 'menu-backup.json';
+
+        const utf8ToBase64 = (str) => {
+          const bytes = new TextEncoder().encode(str);
+          let bin = '';
+          const chunk = 8192;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          return btoa(bin);
+        };
+
+        const copyExportText = async (text) => {
+          const area = $('export-json-text');
+          if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch (e) {}
+          }
+          try {
+            area.focus();
+            area.select();
+            area.setSelectionRange(0, text.length);
+            return document.execCommand('copy');
+          } catch (e) {
+            return false;
+          }
+        };
+
+        const triggerBlobDownload = (text, filename) => {
+          const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `menu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.download = filename;
+          a.rel = 'noopener';
           document.body.appendChild(a);
           a.click();
           a.remove();
-          URL.revokeObjectURL(url);
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(json).catch(() => {});
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        };
+
+        $('btn-export').addEventListener('click', () => {
+          flushActiveBlock();
+          lastExportJson = JSON.stringify(state, null, 2);
+          lastExportFilename = `menu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+          $('export-json-text').value = lastExportJson;
+          const dataLink = $('export-data-link');
+          dataLink.download = lastExportFilename;
+          dataLink.href = 'data:application/octet-stream;base64,' + utf8ToBase64(lastExportJson);
+
+          $('export-modal').classList.add('open');
+          copyExportText(lastExportJson);
+          triggerBlobDownload(lastExportJson, lastExportFilename);
+          showToast('JSON скопирован, проверьте загрузку');
+        });
+
+        $('btn-export-save').addEventListener('click', async () => {
+          if (typeof window.showSaveFilePicker === 'function') {
+            try {
+              const handle = await window.showSaveFilePicker({
+                suggestedName: lastExportFilename,
+                types: [{ description: 'JSON файл', accept: { 'application/json': ['.json'] } }]
+              });
+              const writable = await handle.createWritable();
+              await writable.write(lastExportJson);
+              await writable.close();
+              showToast('Файл сохранён');
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
           }
-          showToast('Конфигурация экспортирована');
+          triggerBlobDownload(lastExportJson, lastExportFilename);
+          showToast('Запрос на скачивание отправлен');
+        });
+
+        $('btn-export-share').addEventListener('click', async () => {
+          if (!navigator.share) {
+            showToast('Функция «Поделиться» не поддерживается этим браузером');
+            return;
+          }
+          try {
+            const file = new File([lastExportJson], lastExportFilename, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: lastExportFilename });
+            } else {
+              await navigator.share({ title: lastExportFilename, text: lastExportJson });
+            }
+          } catch (err) {
+            if (!err || err.name !== 'AbortError') {
+              showToast('Не удалось отправить файл через систему');
+            }
+          }
+        });
+
+        $('btn-export-copy').addEventListener('click', async () => {
+          const ok = await copyExportText(lastExportJson);
+          showToast(ok ? 'JSON скопирован в буфер' : 'Выделите текст в окне и скопируйте вручную');
+        });
+
+        const closeExportModal = () => $('export-modal').classList.remove('open');
+        $('close-export').addEventListener('click', closeExportModal);
+        $('btn-close-export').addEventListener('click', closeExportModal);
+        $('export-modal').addEventListener('click', (e) => {
+          if (e.target === $('export-modal')) closeExportModal();
         });
 
         $('btn-import').addEventListener('click', () => {
@@ -3618,6 +3748,7 @@ ${code}
           if ($('item-editor-modal').classList.contains('open')) { closeItemEditor(); return; }
           if ($('category-editor-modal').classList.contains('open')) { closeCategoryEditor(); return; }
           if ($('import-modal').classList.contains('open')) { $('import-modal').classList.remove('open'); return; }
+          if ($('export-modal').classList.contains('open')) { $('export-modal').classList.remove('open'); return; }
           if ($('password-modal').classList.contains('open')) { closePwdModal(); return; }
           if ($('settings-modal').classList.contains('open')) { $('settings-modal').classList.remove('open'); return; }
           if (!$('block-workspace').classList.contains('open') && navStack.length > 0 && document.activeElement !== $('menu-title-inline')) {
