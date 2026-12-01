@@ -1,3 +1,5 @@
+2. Обновлённый build.yml (.github/workflows/build.yml)
+
 name: Build MENU3 APK
 
 on:
@@ -44,6 +46,166 @@ jobs:
           sed -i "s/version=\"1.0.0\"/version=\"1.0.${RUN_NUM}\" android-versionCode=\"${VERSION_CODE}\"/" config.xml
           cordova platform add android
           cp ../index.html www/index.html
+
+          mkdir -p platforms/android/app/src/main/java/my/menu3/app
+          cat << 'EOF' > platforms/android/app/src/main/java/my/menu3/app/MainActivity.java
+          package my.menu3.app;
+
+          import android.app.Activity;
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+
+          import org.apache.cordova.*;
+
+          import java.io.IOException;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          public class MainActivity extends CordovaActivity {
+              private static final int REQ_SAVE_DOC = 9482;
+              private String pendingSaveContent = null;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  Bundle extras = getIntent().getExtras();
+                  if (extras != null && extras.getBoolean("cdvStartInBackground", false)) {
+                      moveTaskToBack(true);
+                  }
+
+                  init();
+                  if (appView != null && appView.getView() instanceof WebView) {
+                      WebView webView = (WebView) appView.getView();
+                      webView.addJavascriptInterface(new AndroidExporter(), "AndroidExporter");
+                  }
+
+                  loadUrl(launchUrl);
+              }
+
+              private String sanitizeFilename(String filename) {
+                  if (filename == null || filename.trim().isEmpty()) {
+                      return "menu-backup.json";
+                  }
+                  String clean = filename.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
+                  if (!clean.toLowerCase().endsWith(".json")) {
+                      clean += ".json";
+                  }
+                  return clean;
+              }
+
+              private void notifyWebSave(final boolean ok, final String message) {
+                  if (appView != null && appView.getView() instanceof WebView) {
+                      final WebView webView = (WebView) appView.getView();
+                      final String safeMsg = message == null ? "" : message
+                          .replace("\\", "\\\\")
+                          .replace("'", "\\'")
+                          .replace("\n", " ")
+                          .replace("\r", "");
+                      webView.post(() -> webView.evaluateJavascript(
+                          "window.__onAndroidSaveDone && window.__onAndroidSaveDone(" + ok + ", '" + safeMsg + "');",
+                          null
+                      ));
+                  }
+              }
+
+              public class AndroidExporter {
+                  @JavascriptInterface
+                  public String saveToDownloads(String filename, String content) {
+                      final String safeName = sanitizeFilename(filename);
+                      final String data = content == null ? "" : content;
+
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          Uri uri = null;
+                          try {
+                              ContentValues values = new ContentValues();
+                              values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                              values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                              values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                              values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                              ContentResolver resolver = getContentResolver();
+                              uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                              if (uri != null) {
+                                  try (OutputStream os = resolver.openOutputStream(uri)) {
+                                      if (os == null) {
+                                          throw new IOException("OutputStream is null");
+                                      }
+                                      os.write(data.getBytes(StandardCharsets.UTF_8));
+                                      os.flush();
+                                  }
+                                  values.clear();
+                                  values.put(MediaStore.Downloads.IS_PENDING, 0);
+                                  resolver.update(uri, values, null, null);
+                                  return "OK:" + safeName;
+                              }
+                          } catch (Exception e) {
+                              if (uri != null) {
+                                  try { getContentResolver().delete(uri, null, null); } catch (Exception ignored) {}
+                              }
+                          }
+                      }
+
+                      saveWithPicker(safeName, data);
+                      return "PICKER";
+                  }
+
+                  @JavascriptInterface
+                  public void saveWithPicker(String filename, String content) {
+                      final String safeName = sanitizeFilename(filename);
+                      pendingSaveContent = content == null ? "" : content;
+                      runOnUiThread(() -> {
+                          try {
+                              Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                              intent.addCategory(Intent.CATEGORY_OPENABLE);
+                              intent.setType("application/json");
+                              intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                              startActivityForResult(intent, REQ_SAVE_DOC);
+                          } catch (Exception e) {
+                              pendingSaveContent = null;
+                              Toast.makeText(MainActivity.this, "Ошибка: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                              notifyWebSave(false, e.getMessage());
+                          }
+                      });
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == REQ_SAVE_DOC) {
+                      final String content = pendingSaveContent;
+                      pendingSaveContent = null;
+                      if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null && content != null) {
+                          Uri uri = data.getData();
+                          try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                              if (os != null) {
+                                  os.write(content.getBytes(StandardCharsets.UTF_8));
+                                  os.flush();
+                                  notifyWebSave(true, "Файл сохранён");
+                                  return;
+                              }
+                          } catch (Exception e) {
+                              notifyWebSave(false, e.getMessage());
+                              return;
+                          }
+                      }
+                      if (resultCode != Activity.RESULT_CANCELED) {
+                          notifyWebSave(false, "Не удалось сохранить файл");
+                      }
+                  }
+              }
+          }
+          EOF
 
           mkdir -p res/screen/android
           node -e '
