@@ -1,5 +1,3 @@
-2. Обновлённый build.yml (.github/workflows/build.yml)
-
 name: Build MENU3 APK
 
 on:
