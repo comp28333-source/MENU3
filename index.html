@@ -1665,7 +1665,6 @@
             id="export-data-link"
             class="neu-btn btn-secondary"
             href="#"
-            download="menu-backup.json"
             target="_blank"
             rel="noopener"
             style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center;"
@@ -3570,8 +3569,7 @@ ${code}
 
           $('export-json-text').value = lastExportJson;
           const dataLink = $('export-data-link');
-          dataLink.download = lastExportFilename;
-          dataLink.href = 'data:application/octet-stream;base64,' + utf8ToBase64(lastExportJson);
+          dataLink.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lastExportJson);
 
           $('export-modal').classList.add('open');
           copyExportText(lastExportJson);
