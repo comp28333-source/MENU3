@@ -1661,14 +1661,12 @@
         </div>
 
         <div class="modal-footer-btns" style="margin-top:0;">
-          <a
+         <a
             id="export-data-link"
             class="neu-btn btn-secondary"
             href="#"
-            target="_blank"
-            rel="noopener"
+            download="menu-backup.json"
             style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center;"
-            title="Нажмите для скачивания или зажмите, чтобы открыть во внешнем браузере / загрузчике"
           >📥 Data-ссылка</a>
           <button type="button" class="neu-btn btn-secondary" id="btn-export-copy">📋 Копировать JSON</button>
         </div>
@@ -3549,16 +3547,21 @@ ${code}
           }
         };
 
-        const triggerBlobDownload = (text, filename) => {
-          const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
+        const directDownload = (url, fileName) => {
+          if (!url) return;
           const a = document.createElement('a');
           a.href = url;
-          a.download = filename;
-          a.rel = 'noopener';
+          if (fileName) a.download = fileName;
+          a.style.display = 'none';
           document.body.appendChild(a);
           a.click();
           a.remove();
+        };
+
+        const triggerBlobDownload = (text, filename) => {
+          const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          directDownload(url, filename);
           setTimeout(() => URL.revokeObjectURL(url), 60000);
         };
 
@@ -3595,6 +3598,14 @@ ${code}
           }
           triggerBlobDownload(lastExportJson, lastExportFilename);
           showToast('Запрос на скачивание отправлен');
+        });
+
+        $('export-data-link').addEventListener('click', (e) => {
+          e.preventDefault();
+          directDownload(
+            'data:application/octet-stream;base64,' + utf8ToBase64(lastExportJson),
+            lastExportFilename
+          );
         });
 
         $('btn-export-share').addEventListener('click', async () => {
