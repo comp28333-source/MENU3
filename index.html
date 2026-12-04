@@ -22,6 +22,13 @@
       --shadow-light: rgba(255, 255, 255, 0.055);
       --shadow-dark: rgba(0, 0, 0, 0.58);
 
+      --neon-shadow: 0 0 0 transparent;
+      --neon-inset-shadow: inset 0 0 0 transparent;
+      --neon-border: var(--border-subtle);
+      --neon-color: transparent;
+      --neon-icon-blur: 0px;
+      --neon-icon-color: transparent;
+
       --radius: 12px;
       --shadow-depth: 5px;
       --shadow-blur: 12px;
@@ -67,16 +74,17 @@
 
     .neu-raised {
       background: var(--surface);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       box-shadow:
         calc(var(--shadow-depth) * -1) calc(var(--shadow-depth) * -1) var(--shadow-blur) var(--shadow-light),
-        var(--shadow-depth) var(--shadow-depth) var(--shadow-blur) var(--shadow-dark);
+        var(--shadow-depth) var(--shadow-depth) var(--shadow-blur) var(--shadow-dark),
+        var(--neon-shadow, 0 0 0 transparent);
     }
 
     .neu-btn {
       background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       border-radius: var(--radius);
       font-family: var(--font-family);
       cursor: pointer;
@@ -84,19 +92,21 @@
       touch-action: manipulation;
       box-shadow:
         calc(var(--shadow-depth) * -0.75) calc(var(--shadow-depth) * -0.75) calc(var(--shadow-blur) * 0.85) var(--shadow-light),
-        calc(var(--shadow-depth) * 0.85) calc(var(--shadow-depth) * 0.85) calc(var(--shadow-blur) * 0.85) var(--shadow-dark);
+        calc(var(--shadow-depth) * 0.85) calc(var(--shadow-depth) * 0.85) calc(var(--shadow-blur) * 0.85) var(--shadow-dark),
+        var(--neon-shadow, 0 0 0 transparent);
       transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .neu-btn:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--neon-border, transparent));
     }
 
     .neu-btn:active:not(:disabled) {
       transform: scale(0.985);
       box-shadow:
         inset 3px 3px 6px var(--shadow-dark),
-        inset -3px -3px 6px var(--shadow-light);
+        inset -3px -3px 6px var(--shadow-light),
+        var(--neon-inset-shadow, inset 0 0 0 transparent);
     }
 
     .neu-btn:disabled {
@@ -107,11 +117,12 @@
     .neu-inset {
       background: var(--input-bg);
       color: var(--text);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       border-radius: calc(var(--radius) * 0.85);
       box-shadow:
         inset 3px 3px 7px var(--shadow-dark),
-        inset -2px -2px 6px var(--shadow-light);
+        inset -2px -2px 6px var(--shadow-light),
+        var(--neon-inset-shadow, inset 0 0 0 transparent);
     }
 
     /* Главное окно Меню и окно Категории */
@@ -122,7 +133,7 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
-      transition: width 0.2s ease, border-radius 0.2s ease, padding 0.2s ease, background-color 0.25s ease;
+      transition: width 0.2s ease, border-radius 0.2s ease, padding 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease;
       position: relative;
       z-index: 1;
     }
@@ -379,14 +390,14 @@
       height: 100%;
       object-fit: contain;
       border-radius: calc(var(--radius) * 1.15);
-      filter: drop-shadow(0 4px 8px var(--shadow-dark));
+      filter: drop-shadow(0 4px 8px var(--shadow-dark)) drop-shadow(0 0 var(--neon-icon-blur, 0px) var(--neon-icon-color, transparent));
       display: block;
     }
 
     .tile-icon-emoji {
       font-size: calc(var(--icon-size) * 0.56);
       line-height: 1;
-      filter: drop-shadow(0 4px 6px var(--shadow-dark));
+      filter: drop-shadow(0 4px 6px var(--shadow-dark)) drop-shadow(0 0 var(--neon-icon-blur, 0px) var(--neon-icon-color, transparent));
     }
 
     .default-app-icon {
@@ -394,10 +405,11 @@
       height: 100%;
       border-radius: calc(var(--radius) * 1.25);
       background: linear-gradient(145deg, color-mix(in srgb, var(--surface-alt) 85%, var(--accent) 15%), var(--surface));
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       box-shadow:
         calc(var(--shadow-depth) * -0.6) calc(var(--shadow-depth) * -0.6) calc(var(--shadow-blur) * 0.7) var(--shadow-light),
-        calc(var(--shadow-depth) * 0.7) calc(var(--shadow-depth) * 0.7) calc(var(--shadow-blur) * 0.8) var(--shadow-dark);
+        calc(var(--shadow-depth) * 0.7) calc(var(--shadow-depth) * 0.7) calc(var(--shadow-blur) * 0.8) var(--shadow-dark),
+        var(--neon-shadow, 0 0 0 transparent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -682,6 +694,11 @@
       cursor: pointer;
     }
 
+    input[type="range"].neon-hue-slider {
+      height: 10px;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -694,6 +711,13 @@
       cursor: pointer;
     }
 
+    input[type="range"].neon-hue-slider::-webkit-slider-thumb {
+      width: 20px;
+      height: 20px;
+      background: var(--neon-preview, #00aaff);
+      box-shadow: 0 0 8px var(--neon-preview, #00aaff), 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
     input[type="range"]::-moz-range-thumb {
       width: 18px;
       height: 18px;
@@ -702,6 +726,66 @@
       border: 2px solid #ffffff;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       cursor: pointer;
+    }
+
+    input[type="range"].neon-hue-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: var(--neon-preview, #00aaff);
+      box-shadow: 0 0 8px var(--neon-preview, #00aaff), 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Блок настройки неоновой подсветки */
+    .neon-box {
+      padding: 12px;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .neon-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .neon-chip {
+      padding: 8px 8px;
+      border-radius: calc(var(--radius) * 0.75);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      border: 1.5px solid transparent;
+    }
+
+    .neon-chip.active {
+      border-color: var(--accent);
+    }
+
+    .neon-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .neon-hue-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .neon-hue-preview {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.6);
     }
 
     .text-input, .select-input, .code-textarea {
@@ -1106,7 +1190,7 @@
       gap: 8px;
       padding: max(8px, env(safe-area-inset-top)) 10px 8px;
       background: var(--surface);
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--neon-border, var(--border-subtle));
       min-height: 52px;
       flex-shrink: 0;
     }
@@ -1149,12 +1233,12 @@
       transform: translateX(-50%) translateY(20px);
       background: var(--surface-alt);
       color: var(--text);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), var(--neon-shadow, 0 0 0 transparent);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
@@ -1175,6 +1259,7 @@
       .manage-row { gap: 5px; }
       .mini-btn { width: 29px; height: 29px; }
       .themes-grid { grid-template-columns: repeat(2, 1fr); }
+      .neon-presets-grid { grid-template-columns: repeat(2, 1fr); }
       .icon-editor-box { grid-template-columns: 56px 1fr; }
       .icon-preview-slot { width: 56px; height: 56px; }
     }
@@ -1196,6 +1281,7 @@
       -webkit-user-select: none;
     }
   </style>
+
 </head>
 <body>
 
@@ -1313,6 +1399,28 @@
           <div class="setting-group">
             <div class="setting-label">ТЕМА ОФОРМЛЕНИЯ (7 ТЕМ)</div>
             <div class="themes-grid" id="themes-grid"></div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">НЕОНОВАЯ ПОДСВЕТКА ТЕНИ (ВО ВСЕХ ТЕМАХ)</div>
+            <div class="neu-inset neon-box">
+              <div class="neon-presets-grid" id="neon-presets-grid"></div>
+
+              <div class="setting-label" style="margin-top:2px;">
+                <span>НАСТРАИВАЕМЫЙ ЦВЕТ (ПОЛЗУНОК)</span>
+                <span id="lbl-neon-hue">205°</span>
+              </div>
+              <div class="neon-hue-row">
+                <span class="neon-hue-preview" id="neon-hue-dot"></span>
+                <input type="range" id="inp-neon-hue" class="neon-hue-slider" min="0" max="360" step="1" />
+              </div>
+
+              <div class="setting-label" style="margin-top:2px;">
+                <span>ЯРКОСТЬ НЕОНА</span>
+                <span id="lbl-neon-strength">100%</span>
+              </div>
+              <input type="range" id="inp-neon-strength" min="20" max="160" step="5" />
+            </div>
           </div>
 
           <div class="setting-group">
@@ -1851,8 +1959,21 @@
         }
       };
 
+      /* Пресеты неоновой подсветки */
+      const NEON_PRESETS = {
+        none:   { name: 'Выкл',    hue: 205, rgb: null },
+        blue:   { name: 'Синий',   hue: 202, rgb: [0, 175, 255] },
+        yellow: { name: 'Жёлтый',  hue: 50,  rgb: [255, 212, 0] },
+        red:    { name: 'Красный', hue: 350, rgb: [255, 36, 72] },
+        green:  { name: 'Зелёный', hue: 145, rgb: [0, 235, 115] },
+        custom: { name: 'Свой',    hue: 280, rgb: null }
+      };
+
       const DEFAULT_SETTINGS = {
         theme: 'dark',
+        neonPreset: 'none',
+        neonHue: 205,
+        neonStrength: 100,
         menuStyle: 'list',
         categoryStyle: 'icons',
         iconSize: 64,
@@ -1915,6 +2036,38 @@
           </svg>
         </div>
       `;
+
+      function hslToRgb(h, s, l) {
+        const sat = s / 100;
+        const lig = l / 100;
+        const c = (1 - Math.abs(2 * lig - 1)) * sat;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = lig - c / 2;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) { r = c; g = x; b = 0; }
+        else if (h < 120) { r = x; g = c; b = 0; }
+        else if (h < 180) { r = 0; g = c; b = x; }
+        else if (h < 240) { r = 0; g = x; b = c; }
+        else if (h < 300) { r = x; g = 0; b = c; }
+        else { r = c; g = 0; b = x; }
+        return [
+          Math.round((r + m) * 255),
+          Math.round((g + m) * 255),
+          Math.round((b + m) * 255)
+        ];
+      }
+
+      function getNeonRgb(settingsObj, isDark) {
+        const presetKey = settingsObj.neonPreset || 'none';
+        if (presetKey === 'none') return null;
+        const preset = NEON_PRESETS[presetKey];
+        if (preset && preset.rgb) {
+          if (!isDark && presetKey === 'yellow') return [235, 175, 0];
+          return preset.rgb;
+        }
+        const hue = Number.isFinite(settingsObj.neonHue) ? settingsObj.neonHue : 205;
+        return hslToRgb(((hue % 360) + 360) % 360, 100, isDark ? 55 : 46);
+      }
 
       function simpleHash(str) {
         let h1 = 0xdeadbeef ^ str.length;
@@ -2057,6 +2210,33 @@
               : '1px 1px 1px rgba(255,255,255,0.9), -1px -1px 1px rgba(0,0,0,0.12)')
           : 'none';
 
+        const neonRgb = getNeonRgb(s, theme.isDark);
+        let neonShadow = '0 0 0 transparent';
+        let neonInsetShadow = 'inset 0 0 0 transparent';
+        let neonBorder = theme.border;
+        let neonColor = 'transparent';
+        let neonIconBlur = '0px';
+        let neonIconColor = 'transparent';
+
+        if (neonRgb) {
+          const [nr, ng, nb] = neonRgb;
+          const str = (s.neonStrength ?? 100) / 100;
+          const blur1 = Math.max(3, Math.round(10 * str));
+          const blur2 = Math.max(6, Math.round(24 * str));
+          const insetBlur = Math.max(3, Math.round(9 * str));
+          const a1 = Math.min(0.95, (theme.isDark ? 0.62 : 0.68) * str).toFixed(3);
+          const a2 = Math.min(0.85, (theme.isDark ? 0.34 : 0.36) * str).toFixed(3);
+          const aIn = Math.min(0.8, (theme.isDark ? 0.38 : 0.42) * str).toFixed(3);
+          const aBd = Math.min(0.92, (theme.isDark ? 0.52 : 0.62) * str).toFixed(3);
+
+          neonShadow = `0 0 ${blur1}px rgba(${nr}, ${ng}, ${nb}, ${a1}), 0 0 ${blur2}px rgba(${nr}, ${ng}, ${nb}, ${a2})`;
+          neonInsetShadow = `inset 0 0 ${insetBlur}px rgba(${nr}, ${ng}, ${nb}, ${aIn})`;
+          neonBorder = `rgba(${nr}, ${ng}, ${nb}, ${aBd})`;
+          neonColor = `rgb(${nr}, ${ng}, ${nb})`;
+          neonIconBlur = `${blur1}px`;
+          neonIconColor = `rgba(${nr}, ${ng}, ${nb}, ${a1})`;
+        }
+
         return {
           '--bg': theme.bg,
           '--surface': theme.surface,
@@ -2067,6 +2247,12 @@
           '--border-subtle': theme.border,
           '--shadow-light': `rgba(${theme.lightRgb}, ${lightA})`,
           '--shadow-dark': `rgba(${theme.darkRgb}, ${darkA})`,
+          '--neon-shadow': neonShadow,
+          '--neon-inset-shadow': neonInsetShadow,
+          '--neon-border': neonBorder,
+          '--neon-color': neonColor,
+          '--neon-icon-blur': neonIconBlur,
+          '--neon-icon-color': neonIconColor,
           '--accent': s.accent,
           '--accent-contrast': getContrastText(s.accent),
           '--radius': s.radius + 'px',
@@ -2128,6 +2314,58 @@
         }
       }
 
+      function updateNeonHueUi() {
+        const hue = state.settings.neonHue ?? 205;
+        const [r, g, b] = hslToRgb(hue, 100, 52);
+        const col = `rgb(${r}, ${g}, ${b})`;
+        $('inp-neon-hue').value = hue;
+        $('lbl-neon-hue').textContent = hue + '°';
+        $('neon-hue-dot').style.background = col;
+        $('neon-hue-dot').style.boxShadow = `0 0 10px ${col}`;
+        $('inp-neon-hue').style.setProperty('--neon-preview', col);
+
+        const strength = state.settings.neonStrength ?? 100;
+        $('inp-neon-strength').value = strength;
+        $('lbl-neon-strength').textContent = strength + '%';
+        updateSliderTrack($('inp-neon-strength'));
+      }
+
+      function renderNeonPresets() {
+        const grid = $('neon-presets-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        Object.entries(NEON_PRESETS).forEach(([key, preset]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'neu-btn neon-chip' + ((state.settings.neonPreset || 'none') === key ? ' active' : '');
+
+          let dotStyle = '';
+          if (key === 'none') {
+            dotStyle = 'background: transparent; border: 1.5px dashed var(--text-muted);';
+          } else if (preset.rgb) {
+            const c = `rgb(${preset.rgb.join(',')})`;
+            dotStyle = `background: ${c}; box-shadow: 0 0 8px ${c};`;
+          } else {
+            const [r, g, b] = hslToRgb(state.settings.neonHue ?? 205, 100, 52);
+            const c = `rgb(${r},${g},${b})`;
+            dotStyle = `background: ${c}; box-shadow: 0 0 8px ${c};`;
+          }
+
+          btn.innerHTML = `<span class="neon-dot" style="${dotStyle}"></span><span>${preset.name}</span>`;
+          btn.addEventListener('click', () => {
+            state.settings.neonPreset = key;
+            if (key !== 'none' && key !== 'custom') {
+              state.settings.neonHue = preset.hue;
+            }
+            updateNeonHueUi();
+            renderNeonPresets();
+            applySettings();
+            saveState();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
       function syncSettingsControls() {
         const s = state.settings;
         const activeCat = getActiveCategory();
@@ -2186,6 +2424,8 @@
         $('inp-blur').checked = !!s.backdropBlur;
 
         document.querySelectorAll('#tab-general input[type="range"]').forEach(updateSliderTrack);
+        updateNeonHueUi();
+        renderNeonPresets();
         renderThemesGrid();
       }
 
@@ -2910,7 +3150,7 @@
     :where(button, .btn, input[type="button"], input[type="submit"], input[type="reset"]) {
       background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       border-radius: var(--radius);
       padding: 10px 14px;
       font-family: var(--font-family);
@@ -2921,22 +3161,23 @@
       cursor: pointer;
       box-shadow:
         calc(var(--shadow-depth) * -0.65) calc(var(--shadow-depth) * -0.65) calc(var(--shadow-blur) * 0.75) var(--shadow-light),
-        calc(var(--shadow-depth) * 0.75) calc(var(--shadow-depth) * 0.75) calc(var(--shadow-blur) * 0.8) var(--shadow-dark);
+        calc(var(--shadow-depth) * 0.75) calc(var(--shadow-depth) * 0.75) calc(var(--shadow-blur) * 0.8) var(--shadow-dark),
+        var(--neon-shadow, 0 0 0 transparent);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     :where(button, .btn, input[type="button"], input[type="submit"]):active {
       transform: scale(0.98);
-      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light), var(--neon-inset-shadow, inset 0 0 0 transparent);
     }
     :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select) {
       background: var(--input-bg);
       color: var(--text);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       border-radius: calc(var(--radius) * 0.85);
       padding: 10px 12px;
       font-family: var(--font-family);
       font-size: max(14px, calc(var(--font-size) * 0.85));
-      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+      box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light), var(--neon-inset-shadow, inset 0 0 0 transparent);
       outline: none;
     }
     :where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
@@ -2944,12 +3185,13 @@
     }
     :where(.card, .panel, .box) {
       background: var(--surface);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--neon-border, var(--border-subtle));
       border-radius: calc(var(--radius) * 1.25);
       padding: 16px;
       box-shadow:
         calc(var(--shadow-depth) * -0.8) calc(var(--shadow-depth) * -0.8) var(--shadow-blur) var(--shadow-light),
-        var(--shadow-depth) var(--shadow-depth) var(--shadow-blur) var(--shadow-dark);
+        var(--shadow-depth) var(--shadow-depth) var(--shadow-blur) var(--shadow-dark),
+        var(--neon-shadow, 0 0 0 transparent);
     }` : ''}
   </style>`;
 
@@ -3303,6 +3545,28 @@ ${code}
 
         $('btn-quick-theme').addEventListener('click', () => cycleTheme(true));
         $('btn-workspace-theme').addEventListener('click', () => cycleTheme(true));
+
+        /* Неоновая подсветка: ползунок цвета и яркости */
+        $('inp-neon-hue').addEventListener('input', (e) => {
+          state.settings.neonHue = parseInt(e.target.value, 10);
+          state.settings.neonPreset = 'custom';
+          updateNeonHueUi();
+          renderNeonPresets();
+          applySettings();
+          saveState();
+        });
+
+        $('inp-neon-strength').addEventListener('input', (e) => {
+          state.settings.neonStrength = parseInt(e.target.value, 10);
+          if ((state.settings.neonPreset || 'none') === 'none') {
+            state.settings.neonPreset = 'custom';
+            renderNeonPresets();
+          }
+          $('lbl-neon-strength').textContent = state.settings.neonStrength + '%';
+          updateSliderTrack($('inp-neon-strength'));
+          applySettings();
+          saveState();
+        });
 
         /* Переключатели стиля главного меню и стиля внутри категорий */
         const setMenuStyle = (mode) => {
